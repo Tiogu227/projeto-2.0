@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineCatalog - Catálogo de Filmes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        .movie-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .movie-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .star-rating {
+            color: #fbbf24;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 min-h-screen">
+    <!-- Header -->
+    <header class="bg-black bg-opacity-50 backdrop-blur-sm sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <h1 class="text-3xl font-bold text-white flex items-center">
+                    🎬 <span class="ml-2">CineCatalog</span>
+                </h1>
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <input 
+                            type="text" 
+                            id="searchInput"
+                            placeholder="Buscar filmes..."
+                            class="bg-white bg-opacity-20 text-white placeholder-gray-300 px-4 py-2 rounded-full w-64 focus:outline-none focus:ring-2 focus:ring-purple-400"
+                        >
+                        <span class="absolute right-3 top-2.5 text-gray-300">🔍</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Filters -->
+    <div class="container mx-auto px-6 py-6">
+        <div class="flex flex-wrap gap-3 justify-center">
+            <button onclick="filterMovies('todos')" class="filter-btn bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-full font-medium transition-colors active">
+                Todos
+            </button>
+            <button onclick="filterMovies('acao')" class="filter-btn bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-full font-medium transition-colors">
+                Ação
+            </button>
+            <button onclick="filterMovies('drama')" class="filter-btn bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-full font-medium transition-colors">
+                Drama
+            </button>
+            <button onclick="filterMovies('comedia')" class="filter-btn bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-full font-medium transition-colors">
+                Comédia
+            </button>
+            <button onclick="filterMovies('ficcao')" class="filter-btn bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-full font-medium transition-colors">
+                Ficção Científica
+            </button>
+            <button onclick="filterMovies('terror')" class="filter-btn bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-full font-medium transition-colors">
+                Terror
+            </button>
+        </div>
+    </div>
+
+    <!-- Movies Grid -->
+    <main class="container mx-auto px-6 pb-12">
+        <div id="moviesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            <!-- Movies will be populated by JavaScript -->
+        </div>
+        
+        <!-- No results message -->
+        <div id="noResults" class="text-center text-white text-xl mt-12 hidden">
+            <div class="text-6xl mb-4">🎭</div>
+            <p>Nenhum filme encontrado</p>
+            <p class="text-gray-300 text-sm mt-2">Tente ajustar sua busca ou filtros</p>
+        </div>
+    </main>
+
+    <!-- Movie Modal -->
+    <div id="movieModal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <h2 id="modalTitle" class="text-2xl font-bold text-gray-800"></h2>
+                    <button onclick="closeModal()" class="text-gray-500 hover:text-gray-700 text-2xl">×</button>
+                </div>
+                <div class="flex flex-col md:flex-row gap-6">
+                    <div class="md:w-1/3">
+                        <div id="modalPoster" class="w-full h-64 bg-gray-800 rounded-lg flex items-center justify-center overflow-hidden">
+                            <img id="modalPosterImg" src="" alt="" class="w-full h-full object-cover rounded-lg" onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\\'text-4xl text-gray-400\\'>🎬</div>';">
+                        </div>
+                    </div>
+                    <div class="md:w-2/3">
+                        <div class="space-y-3">
+                            <div>
+                                <span class="font-semibold text-gray-700">Ano:</span>
+                                <span id="modalYear" class="text-gray-600 ml-2"></span>
+                            </div>
+                            <div>
+                                <span class="font-semibold text-gray-700">Gênero:</span>
+                                <span id="modalGenre" class="text-gray-600 ml-2"></span>
+                            </div>
+                            <div>
+                                <span class="font-semibold text-gray-700">Diretor:</span>
+                                <span id="modalDirector" class="text-gray-600 ml-2"></span>
+                            </div>
+                            <div>
+                                <span class="font-semibold text-gray-700">Avaliação:</span>
+                                <span id="modalRating" class="text-gray-600 ml-2"></span>
+                            </div>
+                            <div>
+                                <span class="font-semibold text-gray-700">Sinopse:</span>
+                                <p id="modalSynopsis" class="text-gray-600 mt-2 leading-relaxed"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample movie data
+        const movies = [
+            {
+                id: 1,
+                title: "Vingadores: Ultimato",
+                year: 2019,
+                genre: "acao",
+                director: "Irmãos Russo",
+                rating: 8.4,
+                poster: "https://image.tmdb.org/t/p/w500/or06FN3Dka5tukK1e9sl16pB3iy.jpg",
+                synopsis: "Após os eventos devastadores de Vingadores: Guerra Infinita, o universo está em ruínas. Com a ajuda de aliados remanescentes, os Vingadores se reúnem mais uma vez para reverter as ações de Thanos e restaurar o equilíbrio do universo."
+            },
+            {
+                id: 2,
+                title: "Parasita",
+                year: 2019,
+                genre: "drama",
+                director: "Bong Joon-ho",
+                rating: 8.6,
+                poster: "https://image.tmdb.org/t/p/w500/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg",
+                synopsis: "Uma família pobre se infiltra na vida de uma família rica, mas sua mentira elaborada logo leva a consequências inesperadas e perigosas."
+            },
+            {
+                id: 3,
+                title: "Toy Story 4",
+                year: 2019,
+                genre: "comedia",
+                director: "Josh Cooley",
+                rating: 7.7,
+                poster: "https://image.tmdb.org/t/p/w500/w9kR8qbmQ01HwnvK4alvnQ2ca0L.jpg",
+                synopsis: "Woody sempre teve certeza sobre seu lugar no mundo e que sua prioridade era cuidar de sua criança, seja Andy ou Bonnie. Mas quando Bonnie adiciona um novo brinquedo chamado 'Garfinho' ao seu quarto, uma aventura com velhos e novos amigos mostrará a Woody o quão grande o mundo pode ser para um brinquedo."
+            },
+            {
+                id: 4,
+                title: "Blade Runner 2049",
+                year: 2017,
+                genre: "ficcao",
+                director: "Denis Villeneuve",
+                rating: 8.0,
+                poster: "https://image.tmdb.org/t/p/w500/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg",
+                synopsis: "Trinta anos após os eventos do primeiro filme, um novo blade runner, K, descobre um segredo há muito enterrado que tem o potencial de mergulhar o que resta da sociedade no caos."
+            },
+            {
+                id: 5,
+                title: "Hereditário",
+                year: 2018,
+                genre: "terror",
+                director: "Ari Aster",
+                rating: 7.3,
+                poster: "https://image.tmdb.org/t/p/w500/ljC8IYd0UYCNRvdpXkgrLVQrSLF.jpg",
+                synopsis: "Quando a matriarca da família Graham morre, sua filha Annie e sua família começam a descobrir segredos perturbadores sobre seus ancestrais, levando-os a tentar fugir do sinistro destino que herdaram."
+            },
+            {
+                id: 6,
+                title: "Coringa",
+                year: 2019,
+                genre: "drama",
+                director: "Todd Phillips",
+                rating: 8.4,
+                poster: "https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg",
+                synopsis: "Arthur Fleck é um homem que luta para encontrar seu lugar na sociedade. Durante o dia ele trabalha como palhaço e à noite se esforça para ser um comediante stand-up, mas descobre que a piada sempre parece estar nele."
+            },
+            {
+                id: 7,
+                title: "Mad Max: Estrada da Fúria",
+                year: 2015,
+                genre: "acao",
+                director: "George Miller",
+                rating: 8.1,
+                poster: "https://image.tmdb.org/t/p/w500/hA2ple9q4qnwxp3hKVNhroipsir.jpg",
+                synopsis: "Em um mundo pós-apocalíptico, Max se une à rebelde Furiosa para fugir de um senhor da guerra tirano em busca de sua terra natal."
+            },
+            {
+                id: 8,
+                title: "Entre Facas e Segredos",
+                year: 2019,
+                genre: "comedia",
+                director: "Rian Johnson",
+                rating: 7.9,
+                poster: "https://image.tmdb.org/t/p/w500/pThyQovXQrw2m0s9x82twj48Jq4.jpg",
+                synopsis: "Um detetive investiga a morte de um patriarca de uma família disfuncional durante uma reunião familiar tumultuada."
+            }
+        ];
+
+        let currentFilter = 'todos';
+        let filteredMovies = [...movies];
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            displayMovies(movies);
+            setupSearch();
+        });
+
+        // Display movies in grid
+        function displayMovies(moviesToShow) {
+            const grid = document.getElementById('moviesGrid');
+            const noResults = document.getElementById('noResults');
+            
+            if (moviesToShow.length === 0) {
+                grid.innerHTML = '';
+                noResults.classList.remove('hidden');
+                return;
+            }
+            
+            noResults.classList.add('hidden');
+            
+            grid.innerHTML = moviesToShow.map(movie => `
+                <div class="movie-card bg-white bg-opacity-10 backdrop-blur-sm rounded-xl overflow-hidden cursor-pointer" onclick="openModal(${movie.id})">
+                    <div class="h-80 bg-gray-800 flex items-center justify-center overflow-hidden">
+                        <img src="${movie.poster}" alt="${movie.title}" class="w-full h-full object-cover" onerror="this.src=''; this.alt='Imagem não disponível'; this.style.display='none'; this.parentElement.innerHTML='<div class=\\'text-6xl text-gray-400\\'>🎬</div>';">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-white mb-2">${movie.title}</h3>
+                        <p class="text-gray-300 text-sm mb-3">${movie.year} • ${getGenreLabel(movie.genre)}</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <span class="star-rating">⭐</span>
+                                <span class="text-white ml-1 font-medium">${movie.rating}</span>
+                            </div>
+                            <span class="text-purple-300 text-sm">Ver detalhes →</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filter movies by genre
+        function filterMovies(genre) {
+            currentFilter = genre;
+            
+            // Update filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-purple-600', 'active');
+                btn.classList.add('bg-gray-600');
+            });
+            
+            event.target.classList.remove('bg-gray-600');
+            event.target.classList.add('bg-purple-600', 'active');
+            
+            // Filter movies
+            if (genre === 'todos') {
+                filteredMovies = [...movies];
+            } else {
+                filteredMovies = movies.filter(movie => movie.genre === genre);
+            }
+            
+            // Apply search if there's a search term
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            if (searchTerm) {
+                filteredMovies = filteredMovies.filter(movie => 
+                    movie.title.toLowerCase().includes(searchTerm) ||
+                    movie.director.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            displayMovies(filteredMovies);
+        }
+
+        // Setup search functionality
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                
+                let moviesToShow = currentFilter === 'todos' ? [...movies] : movies.filter(movie => movie.genre === currentFilter);
+                
+                if (searchTerm) {
+                    moviesToShow = moviesToShow.filter(movie => 
+                        movie.title.toLowerCase().includes(searchTerm) ||
+                        movie.director.toLowerCase().includes(searchTerm)
+                    );
+                }
+                
+                filteredMovies = moviesToShow;
+                displayMovies(moviesToShow);
+            });
+        }
+
+        // Open movie modal
+        function openModal(movieId) {
+            const movie = movies.find(m => m.id === movieId);
+            if (!movie) return;
+            
+            document.getElementById('modalTitle').textContent = movie.title;
+            document.getElementById('modalYear').textContent = movie.year;
+            document.getElementById('modalGenre').textContent = getGenreLabel(movie.genre);
+            document.getElementById('modalDirector').textContent = movie.director;
+            document.getElementById('modalRating').textContent = `⭐ ${movie.rating}/10`;
+            document.getElementById('modalSynopsis').textContent = movie.synopsis;
+            
+            const modalPosterImg = document.getElementById('modalPosterImg');
+            modalPosterImg.src = movie.poster;
+            modalPosterImg.alt = movie.title;
+            modalPosterImg.style.display = 'block';
+            
+            document.getElementById('movieModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close movie modal
+        function closeModal() {
+            document.getElementById('movieModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Get genre label in Portuguese
+        function getGenreLabel(genre) {
+            const labels = {
+                'acao': 'Ação',
+                'drama': 'Drama',
+                'comedia': 'Comédia',
+                'ficcao': 'Ficção Científica',
+                'terror': 'Terror'
+            };
+            return labels[genre] || genre;
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('movieModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98a5a61a972fc20f',t:'MTc1OTc1ODg0Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
